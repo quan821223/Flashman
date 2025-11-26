@@ -35,14 +35,16 @@ namespace ISP.ViewModel
 
         public ReactivePropertySlim<string> DropFile { get; }
 
+       
+
         public ReactiveCommand<System.Windows.DragEventArgs> FileDropCommand { get; private set; }
         public ISPViewModel()
         {
             // Software Version to Mainform
             SWversion = "5.1.0";
 
-            // Load initialization needed parameters from ini file.
-            iSPconfig = new ISPconfig();
+			// Load initialization needed parameters from ini file.
+			iSPconfig = new ISPconfig();
             ISPmodel.Instance.logger = logger;
 
             // Declare key variables to UI After Loading ini.

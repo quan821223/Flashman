@@ -243,11 +243,15 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Command\RelayCommand.cs" />
+    <Compile Include="Model\ComminterfaceInfo.cs" />
     <Compile Include="Model\Crc32.cs" />
+    <Compile Include="Model\SerialDeviceDiscoveryService .cs" />
     <Compile Include="Model\ISPapp.cs" />
     <Compile Include="Model\ISPconfig.cs" />
     <Compile Include="Model\ISPextension.cs" />
     <Compile Include="Model\ISPmodel.cs" />
+    <Compile Include="Model\SerialPortScanner.cs" />
+    <Compile Include="Model\SerialPortWatcher.cs" />
     <Compile Include="Model\SingletonBase.cs" />
     <Compile Include="ViewModel\Base\ViewModelBase.cs" />
     <Compile Include="ViewModel\ISPViewModel.cs" />
@@ -328,9 +332,14 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup />
   <ItemGroup>
     <Resource Include="pic\圖片1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NLogLibrary1\NLogLibrary1.csproj">
+      <Project>{c8a73008-9ab1-42df-a1fe-00a95719965e}</Project>
+      <Name>NLogLibrary1</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="AfterResolveReferences">
