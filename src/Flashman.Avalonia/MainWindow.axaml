@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="Flashman.Avalonia.MainWindow"
+        Title="Flashman Bootloader"
+        Width="980" Height="700">
+  <ScrollViewer>
+    <Grid Margin="16" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*,Auto">
+      <TextBlock Grid.Row="0" Grid.ColumnSpan="2" FontSize="20" FontWeight="Bold" Text="Bootloader Host (Avalonia)"/>
+
+      <TextBlock Grid.Row="1" Grid.Column="0" Text="Port"/>
+      <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="8">
+        <ComboBox Width="220" ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}"/>
+        <Button Name="RefreshButton" Content="Refresh"/>
+      </StackPanel>
+
+      <TextBlock Grid.Row="1" Grid.Column="1" Text="Baud / Parity"/>
+      <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <TextBox Width="120" Text="{Binding BaudRateText}"/>
+        <ComboBox Width="120" ItemsSource="{Binding ParityOptions}" SelectedItem="{Binding SelectedParity}"/>
+      </StackPanel>
+
+      <TextBlock Grid.Row="3" Grid.Column="0" Text="Device"/>
+      <ComboBox Grid.Row="4" Grid.Column="0" Width="220" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberBinding="{Binding Name}"/>
+
+      <TextBlock Grid.Row="3" Grid.Column="1" Text="Address / Sector Size"/>
+      <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <TextBox Width="140" Watermark="0x2000" Text="{Binding AddressText}"/>
+        <TextBox Width="120" Watermark="(PIC32MX)" Text="{Binding SectorSizeText}"/>
+      </StackPanel>
+
+      <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
+        <CheckBox Content="Allow boot area" IsChecked="{Binding AllowBootArea}"/>
+        <CheckBox Content="Swap banks after programming" IsChecked="{Binding SwapBanks}"/>
+      </StackPanel>
+
+      <TextBlock Grid.Row="6" Grid.ColumnSpan="2" Text="Binary File"/>
+      <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+        <TextBox Width="700" Text="{Binding FilePath}"/>
+        <Button Name="BrowseFileButton" Content="Browse"/>
+      </StackPanel>
+
+      <TextBlock Grid.Row="8" Grid.ColumnSpan="2" Text="Device Config File (optional)"/>
+      <StackPanel Grid.Row="9" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+        <TextBox Width="700" Text="{Binding DevCfgPath}"/>
+        <Button Name="BrowseDevCfgButton" Content="Browse"/>
+      </StackPanel>
+
+      <StackPanel Grid.Row="10" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+        <Button Name="ProgramButton" Content="Program"/>
+        <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"/>
+      </StackPanel>
+
+      <ProgressBar Grid.Row="11" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Height="18" Value="{Binding ProgressValue}"/>
+
+      <ListBox Grid.Row="12" Grid.ColumnSpan="2" ItemsSource="{Binding LogLines}"/>
+
+      <TextBlock Grid.Row="13" Grid.ColumnSpan="2" FontSize="11" Opacity="0.7" Text="Ports are detected with hot-plug support on Windows and Linux."/>
+    </Grid>
+  </ScrollViewer>
+</Window>
