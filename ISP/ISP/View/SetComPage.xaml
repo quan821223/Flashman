@@ -64,21 +64,55 @@
     
                     </Grid>
                     <Grid Grid.Row="0" Grid.Column="2">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Swtich Mode"  FontSize="12" VerticalAlignment="Center"/>
-                            <ui:Button Grid.Column = "1" Margin="3" 
-                                   IsEnabled="{Binding IsNormalMode}"
-                                   Command="{Binding bt_SwitchDeviceMode}"
-                                   Height="32"
-                                   ToolTip="Switch Device mode" 
-                                   Cursor="Hand"  
-                                   FontFamily="Consolas" 
-                                   Appearance="Primary"
-                                   Icon="TableSwitch16" 
-                                   VerticalAlignment="Stretch" 
-                                   FontSize="22" Background="#FFA4D4FF" />
-                        </StackPanel>
-                    </Grid>
+						<DockPanel Margin="3">
+                            <StackPanel Orientation="Vertical" Margin="3" HorizontalAlignment="Center">
+                                <TextBlock Text="boot mode: "  FontSize="12" 
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"/>
+								<ui:Button Grid.Column = "1" Margin="3" 
+                                       IsEnabled="{Binding IsNormalMode}"
+                                       Command="{Binding bt_Enterbootmode}"
+                                       Height="32"
+                                       ToolTip="Enter Boot Mode" 
+                                       Cursor="Hand"  
+                                       FontFamily="Consolas" 
+                                       Appearance="Primary"
+                                       VerticalAlignment="Stretch" 
+                                       HorizontalAlignment="Stretch"
+                                       FontSize="22" Background="#FFA4D4FF" >
+									<Viewbox  Width="20" Height="20">
+										<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="24" Height="24">
+											<Path Fill="#000000" Data="M11 2v20h2V2zM7 6v12H4V6zM4 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm11 2a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2z" />
+										</Canvas>
+									</Viewbox>
+								</ui:Button>
+
+						    </StackPanel>
+							<StackPanel Orientation="Vertical" Margin="3" HorizontalAlignment="Center">
+						    	<TextBlock Text="App mode: "  FontSize="12"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"/>
+								<ui:Button Grid.Column = "1" Margin="3" 
+                                       IsEnabled="{Binding IsNormalMode}"
+                                       Command="{Binding bt_Enterappmode}"
+                                       Height="32"
+                                       ToolTip="Enter App Mode" 
+                                       Cursor="Hand"  
+                                       FontFamily="Consolas" 
+                                       Appearance="Primary"
+                                       VerticalAlignment="Stretch" 
+                                       HorizontalAlignment="Stretch"
+                                       FontSize="22" Background="#FFA4D4FF" >
+									<Viewbox  Width="20" Height="20">
+										<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="24" Height="24">
+											<Path Fill="#000000" Data="M11 2v20h2V2zM2 6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm18 0v12h-3V6zm-3-2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+										</Canvas>
+									</Viewbox>
+								</ui:Button>
+
+						    </StackPanel>
+                        </DockPanel>
+					</Grid>
                  
                     <!--<Grid Grid.Row="0" Grid.Column="3" Margin="3">
                             <ComboBox x:Name="cb_Parity" ItemsSource="{Binding }"

@@ -39,7 +39,7 @@ namespace ISP.ViewModel
         public ISPViewModel()
         {
             // Software Version to Mainform
-            SWversion = "5.1.0";
+            SWversion = "5.2.0";
 
             // Load initialization needed parameters from ini file.
             iSPconfig = new ISPconfig();
@@ -151,8 +151,12 @@ namespace ISP.ViewModel
                         {
 
                             ISPmodel.Instance.ControlledFlowLock();
-                            if(!ISPmodel.Instance.ACK_lock)
-                                IsLocking = iSPapp.lockingDevice();
+                            if (!ISPmodel.Instance.ACK_lock)
+                            {
+								IsLocking = iSPapp.lockingDevice();
+							
+							}
+                          
                       
                         }
                         else
@@ -165,19 +169,25 @@ namespace ISP.ViewModel
                         {
                             if (ISPmodel.Instance.ACK_lock)
                             {
-                                //string msg = string.Format("Connection succeeded. continually next processes?\n" +
-                                //    " Port :        {0}\n" +
-                                //    " Address :     {1}\n"  +
-                                //    " Device type : {2}\n", tb_Interface, tb_address, tb_device);
-                                //Result = System.Windows.Forms.MessageBox.Show(msg, "check", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
-                                //if (Result == System.Windows.Forms.DialogResult.OK)
-                                //    iSPapp.RunProgram();
-                            }
+								//string msg = string.Format("Connection succeeded. continually next processes?\n" +
+								//    " Port :        {0}\n" +
+								//    " Address :     {1}\n"  +
+								//    " Device type : {2}\n", tb_Interface, tb_address, tb_device);
+								//Result = System.Windows.Forms.MessageBox.Show(msg, "check", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
+								//if (Result == System.Windows.Forms.DialogResult.OK)
+								//    iSPapp.RunProgram();
+							
+							}
+						}
+                        if (!ISPmodel.Instance.UI_Lock)
+                        {
+							IsConnecttoDevice = "disconnect";
+						
+						}
 
-                        }
-                    
-                        OnPropertyChanged(nameof(IsConnecttoDevice));
-                    }
+						OnPropertyChanged(nameof(IsConnecttoDevice));
+
+					}
                 }
                 else
                 {
@@ -199,7 +209,7 @@ namespace ISP.ViewModel
             set
             {
                 ISPmodel.Instance.IsConnecttoDevice = value;
-                ISPmodel.Instance.IsConnecttoDevice = ISPmodel.Instance.ACK_lock ? "connect" : "disconnect";
+                ISPmodel.Instance.IsConnecttoDevice = ISPmodel.Instance.ACK_lock && ISPmodel.Instance.UI_Lock ? "connect" : "disconnect";
                 OnPropertyChanged(nameof(IsConnecttoDevice));
             }
         }
@@ -329,12 +339,22 @@ namespace ISP.ViewModel
                 " Address :     {1}\n" +
                 " Device type : {2}\n", tb_Interface, tb_address, tb_device);
             Result = System.Windows.Forms.MessageBox.Show(msg, "Check", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
-            if (Result == System.Windows.Forms.DialogResult.OK)
-                iSPapp.RunProgram();
+
+            if (ISPmodel.Instance.ACK_lock)
+            {
+                if (Result == System.Windows.Forms.DialogResult.OK)
+                    iSPapp.RunProgram();
+
+            }
+            else
+            { 
+            }
+
         }
 
-        public ICommand bt_SwitchDeviceMode { get { return new RelayCommand(o => evt_SwitchDeviceMode()); } }
-        public void evt_SwitchDeviceMode() {
+        public ICommand bt_Enterbootmode { get { return new RelayCommand(o => evt_Enterbootmode()); } }
+        public ICommand bt_Enterappmode { get { return new RelayCommand(o => evt_Enterappmode()); } }
+        public void evt_Enterbootmode() {
 
             try
             {
@@ -345,7 +365,9 @@ namespace ISP.ViewModel
                     ISPextension.Instance.Comport.BaseStream.WriteAsync(sendData, 0, sendData.Count()).ConfigureAwait(false);
                     string _logdata = $"Send data : " + ". . . . . .";
                     ISPmodel.Instance.logInfo(_logdata);
-                }
+					ISPmodel.Instance.ACK_lock = true;
+					ISPmodel.Instance.UI_Lock = true;
+				}
              
 
 
@@ -359,11 +381,44 @@ namespace ISP.ViewModel
             }
 
         }
+		public void evt_Enterappmode()
+		{
 
-        /// <summary>
-        /// event of pop windows
-        /// </summary>
-        public void showbinfile()
+			try
+			{
+				if (ISPextension.Instance.Comport.IsOpen)
+				{
+					byte[] sendData = new byte[] { 0x4D, 0x43, 0x48, 0x50, 0x10, 0x00, 0x00, 0x00, 0xA3, 
+                    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+					0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+
+					ISPextension.Instance.Comport.BaseStream.WriteAsync(sendData, 0, sendData.Count()).ConfigureAwait(false);
+					string _logdata = $"Send data : " + ". . . . . .";
+					ISPmodel.Instance.logInfo(_logdata);
+                    ISPmodel.Instance.ACK_lock = false;
+					ISPmodel.Instance.UI_Lock = false;
+					ISPmodel.Instance.IsTimerbusy = false;
+					IsConnecttoDevice = "disconnect";
+                    OnPropertyChanged(nameof(IsConnecttoDevice)); 
+
+				}
+
+
+
+			}
+			catch (Exception e)
+			{
+				string _logdata = "Send data : " + ". . . . . .";// + byteToHexStr(sendData);
+				ISPmodel.Instance.logWarn(_logdata);
+				System.Windows.MessageBox.Show(e.StackTrace, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+
+			}
+
+		}
+		/// <summary>
+		/// event of pop windows
+		/// </summary>
+		public void showbinfile()
         {
 
             if (!string.IsNullOrEmpty(ISPmodel.Instance.BinPath))

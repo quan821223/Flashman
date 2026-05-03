@@ -29,6 +29,7 @@ namespace ISP.Model
         public Logger logger { get; set; }
         public bool Flow_lock { get; set; }
         public bool ACK_lock { get; set; }
+        public bool UI_Lock { get; set; } = false;
         public bool Flow_Deliver { get; set; }
         public bool Flow_Reboot { get; set; }
         public bool ACK_Reboot { get; set; }

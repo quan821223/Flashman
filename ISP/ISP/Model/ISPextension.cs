@@ -112,7 +112,7 @@ namespace ISP.Model
                     {
                         ISPmodel.Instance.ACK_lock = Uintdata.ToString() == "80" ? true : false;
 
-                        if (ISPmodel.Instance.ACK_lock)
+                        if (ISPmodel.Instance.ACK_lock && ISPmodel.Instance.UI_Lock)
                         {                             
                             Uintdata = Convert.ToUInt32(Recvdata[0]);
                             ISPmodel.Instance.IsConnecttoDevice = "connect";

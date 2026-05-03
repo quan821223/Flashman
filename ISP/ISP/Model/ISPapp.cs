@@ -95,7 +95,9 @@ namespace ISP.Model
 
                 reACK = false;
             }
-            return ISPmodel.Instance.ACK_lock;
+            ISPmodel.Instance.ACK_lock = reACK;
+
+			return ISPmodel.Instance.ACK_lock;
         }
 
         public async void program()
