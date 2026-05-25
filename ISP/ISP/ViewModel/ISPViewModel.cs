@@ -30,6 +30,8 @@ namespace ISP.ViewModel
     public class ISPViewModel : Base.ViewModelBase, IDisposable
     {
         private CompositeDisposable Disposable { get; } = new CompositeDisposable();
+        private readonly Dictionary<string, int> _portBaudRates = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private int _selectedBaudRate = 1000000;
 
         public string Title => "Drag & Drop Sample Application";
 
@@ -39,11 +41,12 @@ namespace ISP.ViewModel
         public ISPViewModel()
         {
             // Software Version to Mainform
-            SWversion = "5.2.0";
+            SWversion = "5.3.0";
 
             // Load initialization needed parameters from ini file.
             iSPconfig = new ISPconfig();
             ISPmodel.Instance.logger = logger;
+            ISPextension.Instance.Comport = new System.IO.Ports.SerialPort();
 
             // Declare key variables to UI After Loading ini.
             tb_address = ISPmodel.Instance.Address;
@@ -56,9 +59,6 @@ namespace ISP.ViewModel
             IsNormalMode = true;
             IsLockProgram = true;
             //IsunLockProgram = false;
-
-            ISPextension.Instance.Comport = new System.IO.Ports.SerialPort();
-            ISPextension.Instance.setPortParams(SelectedPort == null ? null : SelectedPort.ComDeviceID);
 
             timer = new DispatcherTimer();
             timer.Interval = TimeSpan.FromMilliseconds(1000);
@@ -115,6 +115,7 @@ namespace ISP.ViewModel
         ISPconfig iSPconfig;   
         public static Logger logger = LogManager.GetCurrentClassLogger();
         public List<ISPmodel> cb_Ports { get; private set; }
+        public int[] cb_BaudRates { get; } = new[] { 9600, 115200, 230400, 460800, 921600, 1000000, 1500000, 2000000 };
         public bool IsOpenedsubwin { get; set; }
         public string tb_Interface { get; set; }
         public string tb_address { get; set; }
@@ -142,7 +143,7 @@ namespace ISP.ViewModel
                             if (ISPextension.Instance.Comport.PortName != SelectedPort.ComDeviceID)
                             {
                              
-                                ISPextension.Instance.setPortParams(SelectedPort.ComDeviceID);
+                                ISPextension.Instance.setPortParams(SelectedPort.ComDeviceID, SelectedBaudRate);
                                
                             }
                         }
@@ -240,12 +241,33 @@ namespace ISP.ViewModel
         {
             get { return ISPmodel.Instance.SelectPort; }
             set {
+                if (ReferenceEquals(ISPmodel.Instance.SelectPort, value))
+                    return;
 
                 IsLockProgram = false;
+                SaveBaudRateForCurrentPort();
                 ISPmodel.Instance.SelectPort = value;
                 tb_Interface = ISPmodel.Instance.SelectPort == null ? "null" : ISPmodel.Instance.SelectPort.ComDeviceID;
                 ISPmodel.Instance.IsConnecttoDevice = "disconnect";
                 ISPmodel.Instance.ACK_lock = false; 
+                OnPropertyChanged(nameof(SelectedPort));
+                OnPropertyChanged(nameof(tb_Interface));
+                RestoreBaudRateForSelectedPort();
+                ApplyCurrentPortSettings();
+            }
+        }
+        public int SelectedBaudRate
+        {
+            get { return _selectedBaudRate; }
+            set
+            {
+                if (_selectedBaudRate == value)
+                    return;
+
+                _selectedBaudRate = value;
+                SaveBaudRateForCurrentPort();
+                OnPropertyChanged(nameof(SelectedBaudRate));
+                ApplyCurrentPortSettings();
             }
         }
         public string Selectdeivcecase
@@ -457,7 +479,41 @@ namespace ISP.ViewModel
             OnPropertyChanged(nameof(cb_Ports));
         }
 
-  
+        private void SaveBaudRateForCurrentPort()
+        {
+            var portName = ISPmodel.Instance.SelectPort?.ComDeviceID;
+            if (string.IsNullOrWhiteSpace(portName))
+                return;
+
+            _portBaudRates[portName] = _selectedBaudRate;
+        }
+
+        private void RestoreBaudRateForSelectedPort()
+        {
+            var portName = ISPmodel.Instance.SelectPort?.ComDeviceID;
+            if (string.IsNullOrWhiteSpace(portName))
+                return;
+
+            if (_portBaudRates.TryGetValue(portName, out var baudRate))
+            {
+                _selectedBaudRate = baudRate;
+            }
+            else
+            {
+                _portBaudRates[portName] = _selectedBaudRate;
+            }
+
+            OnPropertyChanged(nameof(SelectedBaudRate));
+        }
+
+        private void ApplyCurrentPortSettings()
+        {
+            var portName = ISPmodel.Instance.SelectPort?.ComDeviceID;
+            if (string.IsNullOrWhiteSpace(portName))
+                return;
+
+            ISPextension.Instance.setPortParams(portName, _selectedBaudRate);
+        }
 
     }
 }

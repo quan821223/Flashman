@@ -30,7 +30,7 @@ namespace ISP.Model
             bool IsConnect = false;
             try
             {
-                setPortParams(PortName);
+                setPortParams(PortName, CombaudRate);
                 Comport.Open();
                 IsConnect = true;
             }
@@ -41,9 +41,9 @@ namespace ISP.Model
             return true;
         }
 
-        public bool setPortParams(string pspecifiedPortname)
+        public bool setPortParams(string pspecifiedPortname, int? baudRate = null)
         {   
-            CombaudRate = 115200;
+            CombaudRate = baudRate ?? 115200;
             ParityValue = Parity.None;
             StopBitsValue = StopBits.One;
             DataBitValue = 8;
@@ -54,7 +54,11 @@ namespace ISP.Model
                 if (pspecifiedPortname == null)
                     return false;
 
+                if (Comport == null)
+                    Comport = new SerialPort();
+
                 // Comport.PortName = pspecifiedPortname;
+                bool wasOpen = Comport.IsOpen;
                 if (Comport.IsOpen)
                 {
                     Comport.Close();
@@ -65,16 +69,20 @@ namespace ISP.Model
                 Comport.Parity = ParityValue;
                 Comport.DataBits = DataBitValue;
                 Comport.StopBits = StopBitsValue;
-                //Comport.DtrEnable = false;
-                //Comport.RtsEnable = false;
                 Comport.ReadTimeout = 1000;
                 Comport.WriteTimeout = 1000;
 
                 _logdata = string.Format("[set] set COM params : PortName={0},BaudRate={1}",
-                Comport.PortName, Comport.PortName);
+                Comport.PortName, CombaudRate);
                 ISPmodel.Instance.logInfo(_logdata);
+                Comport.DataReceived -= new SerialDataReceivedEventHandler(ComportDataReceived);
+                Comport.ErrorReceived -= new SerialErrorReceivedEventHandler(ComportERRORDataReceived);
                 Comport.DataReceived += new SerialDataReceivedEventHandler(ComportDataReceived);
                 Comport.ErrorReceived += new SerialErrorReceivedEventHandler(ComportERRORDataReceived);
+                if (wasOpen)
+                {
+                    Comport.Open();
+                }
 
                 return true;
             }

@@ -55,8 +55,9 @@ namespace ISP.Model
         public uint Uintcrc32 { get; set; }
         public string Strdata { get; set; }
         public UInt32 UintADDR { get; set; }
+        public IReadOnlyList<int> Baudrate { get; } = new[] { 115200, 230400, 460800, 921600, 1000000, 1500000, 2000000 };
 
-        public void ControlledFlowLock()
+		public void ControlledFlowLock()
         {
             Flow_lock = true;
             Flow_Deliver = false;
@@ -185,6 +186,8 @@ namespace ISP.Model
             }
             return devices;
         }
+
+
 
         /// <summary>
         /// look for the BIN/INI file
